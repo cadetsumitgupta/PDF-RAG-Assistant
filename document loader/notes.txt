@@ -1,0 +1,51 @@
+Chunking breaks large documents into smaller, self-contained segments so embedding models can index them accurately and LLMs can retrieve relevant context without exceeding token limits. In RAG pipelines (such as LangChain), chunking strategies fall into six main categories:
+
+1. Fixed-Size Chunking
+Splits text strictly after a predetermined number of characters or tokens, usually with a sliding chunk overlap (e.g., 500 characters with a 50-character overlap) to preserve boundary context.
+
+Pros: Fast, predictable memory usage, zero model overhead.
+
+Cons: Frequently cuts sentences or ideas mid-thought.
+
+LangChain: CharacterTextSplitter or TokenTextSplitter.
+
+2. Recursive Character Chunking (Default Standard)
+Attempts to keep related text together by splitting along a prioritized list of separators—typically ["\n\n", "\n", " ", ""]—falling back to smaller separators only when a block still exceeds chunk_size.
+
+Pros: Preserves paragraph and sentence boundaries naturally while remaining fast and deterministic.
+
+Cons: Still relies on formatting cues rather than actual topic shifts.
+
+LangChain: RecursiveCharacterTextSplitter.
+
+3. Document-Structure (Format-Aware) Chunking
+Uses explicit markup, syntax, or delimiters to split along logical document boundaries and attaches structural headers as metadata.
+
+Markdown / HTML: Splits at #, ##, or <h1>–<h3> tags (MarkdownHeaderTextSplitter, HTMLHeaderTextSplitter).
+
+Source Code: Splits along function and class definitions for Python, C++, JS, etc. (RecursiveCharacterTextSplitter.from_language(...)).
+
+Structured Data: Splits JSON objects or LaTeX sections (RecursiveJsonSplitter, LatexTextSplitter).
+
+4. Semantic Chunking
+Generates embeddings for individual sentences, calculates the cosine similarity between consecutive sentences, and creates a chunk boundary whenever similarity drops below a threshold (signaling a topic shift).
+
+Pros: Groups text by meaning rather than arbitrary character counts.
+
+Cons: Slower and more expensive during indexing because every sentence must be embedded first.
+
+LangChain: SemanticChunker (from langchain_experimental).
+
+5. Hierarchical (Parent-Child) Chunking
+Indexes small child chunks (e.g., 200 tokens) for high-precision vector search, but returns the larger parent chunk (e.g., 1,000 tokens) to the LLM so the model gets complete surrounding context.
+
+Pros: Solves the core trade-off between precise retrieval (small chunks) and rich generation context (large chunks).
+
+Cons: Requires storing both parent documents and child vector embeddings (ParentDocumentRetriever).
+
+6. LLM-Based (Proposition & Contextual) Chunking
+Uses an LLM during indexing to either decompose paragraphs into standalone atomic facts (Proposition Chunking) or prepend a short document-level summary to every chunk before embedding (Contextual Retrieval).
+
+Pros: Highest retrieval accuracy on complex, pronoun-heavy, or ambiguous documents.
+
+Cons: High indexing latency and API token cost.

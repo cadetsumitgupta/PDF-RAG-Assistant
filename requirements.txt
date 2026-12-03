@@ -1,0 +1,27 @@
+# Core LangChain & Chunking
+langchain
+langchain-core
+langchain-community
+langchain-text-splitters
+
+# LLM & Embedding Providers (Free-Tier Friendly)
+langchain-google-genai
+langchain-groq
+langchain-huggingface
+sentence-transformers
+
+# Vector Database
+langchain-chroma
+chromadb
+faiss-cpu
+
+# Document Loaders (PDF, Word, Web)
+pypdf
+python-docx
+beautifulsoup4
+
+# Environment, Tokenization & API Serving
+python-dotenv
+tiktoken
+fastapi
+uvicorn
